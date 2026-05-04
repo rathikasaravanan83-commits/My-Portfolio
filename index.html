@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XYZ STORE — Premium Product Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #010108;
+    --deep: #05050f;
+    --cosmic: #0a0a1e;
+    --panel: rgba(255,255,255,0.03);
+    --border: rgba(255,255,255,0.08);
+    --neon: #00f5ff;
+    --plasma: #ff006e;
+    --gold: #ffd700;
+    --silver: #c0c0c0;
+    --text: #e8e8f0;
+    --muted: #666688;
+    --glow-neon: 0 0 20px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.2);
+    --glow-plasma: 0 0 20px rgba(255,0,110,0.5), 0 0 60px rgba(255,0,110,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--neon);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: screen;
+    transition: transform 0.1s;
+    box-shadow: var(--glow-neon);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(0,245,255,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.2s, width 0.3s, height 0.3s;
+  }
+
+  /* CANVAS BG */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: linear-gradient(to bottom, rgba(1,1,8,0.95), transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 6px;
+    color: var(--neon);
+    text-shadow: var(--glow-neon);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--neon);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--neon); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .cart-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    padding: 10px 24px;
+    border: 1px solid var(--neon);
+    background: transparent;
+    color: var(--neon);
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cart-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--neon);
+    transition: left 0.3s;
+    z-index: -1;
+  }
+
+  .cart-btn:hover { color: var(--void); }
+  .cart-btn:hover::before { left: 0; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 40px;
+    overflow: hidden;
+  }
+
+  .hero-content { position: relative; }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: var(--neon);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.5s;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(5rem, 15vw, 14rem);
+    line-height: 0.85;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #fff 0%, var(--neon) 40%, var(--plasma) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.8s;
+    filter: drop-shadow(0 0 40px rgba(0,245,255,0.3));
+  }
+
+  .hero-sub {
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    color: var(--muted);
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.1s;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    margin-top: 50px;
+    padding: 16px 48px;
+    background: linear-gradient(135deg, var(--neon), var(--plasma));
+    color: var(--void);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    text-decoration: none;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.4s;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: none;
+  }
+
+  .hero-cta:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(0,245,255,0.4);
+  }
+
+  /* FLOATING PRODUCTS IN HERO */
+  .hero-floaters {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+  }
+
+  .floater {
+    position: absolute;
+    width: 80px; height: 80px;
+    border-radius: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    animation: float linear infinite;
+    backdrop-filter: blur(10px);
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  /* SECTION COMMON */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 120px 60px;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 5px;
+    color: var(--plasma);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 6vw, 6rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff, var(--neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* CATEGORIES */
+  .categories {
+    background: linear-gradient(180deg, var(--void), var(--deep));
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .cat-card {
+    position: relative;
+    padding: 40px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    text-align: center;
+    cursor: none;
+    overflow: hidden;
+    transition: all 0.4s;
+    group: true;
+  }
+
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon), var(--plasma));
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .cat-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(0,245,255,0.3);
+    box-shadow: 0 20px 60px rgba(0,245,255,0.1);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .cat-card:hover::before { transform: scaleX(1); }
+
+  .cat-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 16px;
+    transition: transform 0.4s;
+  }
+
+  .cat-card:hover .cat-icon { transform: scale(1.2) rotate(5deg); }
+
+  .cat-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+
+  .cat-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--neon);
+    letter-spacing: 2px;
+    margin-top: 8px;
+  }
+
+  /* FEATURED PRODUCTS */
+  .featured {
+    background: var(--deep);
+    overflow: hidden;
+  }
+
+  .products-scene {
+    perspective: 1000px;
+    perspective-origin: 50% 50%;
+  }
+
+  .products-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    transform-style: preserve-3d;
+  }
+
+  .product-card {
+    position: relative;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    transform-style: preserve-3d;
+    group: true;
+  }
+
+  .product-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,255,0.1), rgba(255,0,110,0.1));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .product-card:hover {
+    transform: translateY(-16px) rotateX(5deg);
+    border-color: rgba(0,245,255,0.4);
+    box-shadow: 0 30px 80px rgba(0,245,255,0.15), 0 0 0 1px rgba(0,245,255,0.2);
+  }
+
+  .product-card:hover::after { opacity: 1; }
+
+  .prod-img-wrap {
+    position: relative;
+    height: 260px;
+    background: linear-gradient(135deg, #0d0d1a, #1a1a2e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .prod-img-wrap::before {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(0,245,255,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    transition: transform 0.5s;
+  }
+
+  .product-card:hover .prod-img-wrap::before { transform: scale(1.5); }
+
+  .prod-emoji {
+    font-size: 5rem;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    filter: drop-shadow(0 10px 30px rgba(0,245,255,0.3));
+  }
+
+  .product-card:hover .prod-emoji { transform: scale(1.15) translateY(-10px) rotate(-5deg); }
+
+  .prod-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    padding: 4px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    z-index: 2;
+  }
+
+  .badge-new { background: var(--neon); color: var(--void); }
+  .badge-hot { background: var(--plasma); color: white; }
+  .badge-sale { background: var(--gold); color: var(--void); }
+  .badge-top { background: linear-gradient(135deg, var(--neon), var(--plasma)); color: white; }
+
+  .prod-info {
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .prod-brand {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--neon);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .prod-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .prod-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stars { color: var(--gold); font-size: 0.85rem; }
+
+  .rating-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+
+  .prod-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .prod-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    color: var(--neon);
+    letter-spacing: 2px;
+  }
+
+  .prod-original {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .prod-discount {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--plasma);
+    letter-spacing: 1px;
+  }
+
+  .prod-source {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .prod-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .btn-add {
+    padding: 12px;
+    background: linear-gradient(135deg, var(--neon), #00b4cc);
+    border: none;
+    color: var(--void);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    cursor: none;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition: all 0.3s;
+  }
+
+  .btn-add:hover {
+    background: linear-gradient(135deg, var(--plasma), #cc0056);
+    transform: scale(1.02);
+  }
+
+  .btn-wish {
+    padding: 12px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: none;
+    font-size: 1rem;
+    transition: all 0.3s;
+  }
+
+  .btn-wish:hover {
+    border-color: var(--plasma);
+    color: var(--plasma);
+    box-shadow: var(--glow-plasma);
+  }
+
+  /* DEALS SECTION */
+  .deals {
+    background: linear-gradient(180deg, var(--deep), var(--cosmic));
+    position: relative;
+    overflow: hidden;
+  }
+
+  .deals::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(255,0,110,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .deals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 20px;
+  }
+
+  .deal-card {
+    position: relative;
+    padding: 40px;
+    overflow: hidden;
+    cursor: none;
+    transition: transform 0.4s;
+  }
+
+  .deal-card:hover { transform: scale(1.02); }
+
+  .deal-big {
+    grid-row: span 2;
+    background: linear-gradient(135deg, #1a0a2e, #0d1a2e);
+    border: 1px solid rgba(255,0,110,0.3);
+  }
+
+  .deal-sm {
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+
+  .deal-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--plasma);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .deal-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.5rem;
+    letter-spacing: 3px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .deal-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .deal-price-block {
+    margin-bottom: 24px;
+  }
+
+  .deal-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3.5rem;
+    color: var(--plasma);
+    letter-spacing: 2px;
+  }
+
+  .deal-save {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  .deal-emoji {
+    position: absolute;
+    right: 30px; bottom: 30px;
+    font-size: 6rem;
+    opacity: 0.4;
+    transition: all 0.4s;
+    filter: drop-shadow(0 0 20px rgba(255,0,110,0.4));
+  }
+
+  .deal-card:hover .deal-emoji {
+    opacity: 0.7;
+    transform: scale(1.1) rotate(-10deg);
+  }
+
+  .deal-timer {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .timer-unit {
+    text-align: center;
+    background: rgba(255,0,110,0.1);
+    border: 1px solid rgba(255,0,110,0.3);
+    padding: 8px 14px;
+  }
+
+  .timer-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    color: var(--plasma);
+    letter-spacing: 2px;
+    display: block;
+    line-height: 1;
+  }
+
+  .timer-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .btn-deal {
+    display: inline-block;
+    padding: 12px 32px;
+    background: var(--plasma);
+    color: white;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    text-decoration: none;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+
+  .btn-deal:hover {
+    background: white;
+    color: var(--void);
+    box-shadow: var(--glow-plasma);
+  }
+
+  /* ALL PRODUCTS GRID */
+  .all-products { background: var(--cosmic); }
+
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 60px;
+  }
+
+  .filter-btn {
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    cursor: none;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .filter-btn.active,
+  .filter-btn:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+  }
+
+  .mini-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.4s;
+  }
+
+  .mini-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(0,245,255,0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0,245,255,0.1);
+  }
+
+  .mini-img {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0d0d1a, #1a1a2e);
+    font-size: 3.5rem;
+    transition: transform 0.4s;
+  }
+
+  .mini-card:hover .mini-img { transform: scale(1.1); }
+
+  .mini-info { padding: 16px; }
+
+  .mini-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    color: var(--neon);
+    letter-spacing: 2px;
+  }
+
+  .mini-src {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,245,255,0.02);
+    padding: 0;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 60px;
+    padding: 24px 0;
+    animation: marquee 30s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1rem;
+    letter-spacing: 6px;
+    color: var(--muted);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .marquee-item span { color: var(--neon); }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: linear-gradient(180deg, var(--cosmic), var(--void));
+  }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .testi-card {
+    padding: 32px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+
+  .testi-card::before {
+    content: '"';
+    position: absolute;
+    top: -20px; left: 20px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 10rem;
+    color: rgba(0,245,255,0.05);
+    line-height: 1;
+  }
+
+  .testi-card:hover {
+    border-color: rgba(0,245,255,0.2);
+    transform: translateY(-4px);
+  }
+
+  .testi-text {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .testi-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon), var(--plasma));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .testi-name {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  .testi-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--neon);
+    letter-spacing: 2px;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 80px 60px 40px;
+    background: var(--void);
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+
+  .footer-brand .logo { font-size: 2.5rem; }
+
+  .footer-tagline {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 16px;
+    max-width: 280px;
+  }
+
+  .footer-heading {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: var(--neon);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 12px; }
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--neon); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .social-links {
+    display: flex;
+    gap: 16px;
+  }
+
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+    cursor: none;
+  }
+
+  .social-link:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+    box-shadow: var(--glow-neon);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--neon), var(--plasma));
+    border-radius: 2px;
+  }
+
+  /* LOADING SCREEN */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--void);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 24px;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 4rem;
+    letter-spacing: 10px;
+    color: var(--neon);
+    text-shadow: var(--glow-neon);
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  .loader-bar {
+    width: 300px; height: 2px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .loader-progress {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon), var(--plasma));
+    animation: load 2.5s ease forwards;
+    box-shadow: 0 0 10px var(--neon);
+  }
+
+  .loader-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: var(--muted);
+  }
+
+  @keyframes load {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* 3D TILT GLOW */
+  .tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+  }
+
+  .tilt-card .card-shine {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* SPECS TAG */
+  .prod-specs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .spec-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1024px) {
+    .products-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-5 { grid-template-columns: repeat(3, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .deals-grid { grid-template-columns: 1fr; }
+    .deal-big { grid-row: span 1; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    section { padding: 80px 24px; }
+    .products-row { grid-template-columns: 1fr; }
+    .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    .testi-grid { grid-template-columns: 1fr; }
+    footer { padding: 60px 24px 30px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">XYZ</div>
+  <div class="loader-bar"><div class="loader-progress"></div></div>
+  <div class="loader-text">INITIALIZING PRODUCT UNIVERSE...</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- CANVAS BG -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">XYZ</a>
+  <ul class="nav-links">
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#featured">Featured</a></li>
+    <li><a href="#deals">Deals</a></li>
+    <li><a href="#all-products">Shop All</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+  <button class="cart-btn">🛒 CART (0)</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-floaters" id="floaters"></div>
+  <div class="hero-content">
+    <p class="hero-label">⚡ THE FUTURE OF SHOPPING IS HERE</p>
+    <h1 class="hero-title">XYZ<br>STORE</h1>
+    <p class="hero-sub">CURATED FROM AMAZON · FLIPKART · MYNTRA · NYKAA · CROMA</p>
+    <a href="#featured" class="hero-cta">EXPLORE UNIVERSE</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee"></div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories" id="categories">
+  <div class="section-header reveal">
+    <span class="section-tag">// BROWSE BY</span>
+    <h2 class="section-title">CATEGORIES</h2>
+  </div>
+  <div class="cat-grid reveal">
+    <div class="cat-card"><span class="cat-icon">📱</span><div class="cat-name">Electronics</div><div class="cat-count">2,847 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">👟</span><div class="cat-name">Fashion</div><div class="cat-count">5,391 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">🏠</span><div class="cat-name">Home & Living</div><div class="cat-count">3,204 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">💻</span><div class="cat-name">Computers</div><div class="cat-count">1,629 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">💄</span><div class="cat-name">Beauty</div><div class="cat-count">4,182 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">📚</span><div class="cat-name">Books</div><div class="cat-count">9,847 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">🎮</span><div class="cat-name">Gaming</div><div class="cat-count">892 PRODUCTS</div></div>
+    <div class="cat-card"><span class="cat-icon">🏋️</span><div class="cat-name">Sports</div><div class="cat-count">2,114 PRODUCTS</div></div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="featured" id="featured">
+  <div class="section-header reveal">
+    <span class="section-tag">// HANDPICKED</span>
+    <h2 class="section-title">FEATURED PRODUCTS</h2>
+  </div>
+  <div class="products-scene">
+    <div class="products-row" id="featured-grid"></div>
+  </div>
+</section>
+
+<!-- DEALS -->
+<section class="deals" id="deals">
+  <div class="section-header reveal">
+    <span class="section-tag">// LIMITED TIME</span>
+    <h2 class="section-title">HOT DEALS</h2>
+  </div>
+  <div class="deals-grid reveal">
+    <div class="deal-card deal-big tilt-card">
+      <div class="card-shine"></div>
+      <div class="deal-tag">⚡ LIGHTNING DEAL</div>
+      <h3 class="deal-title">Apple MacBook<br>Pro M3</h3>
+      <p class="deal-desc">The most powerful MacBook ever. With M3 Pro chip and stunning Liquid Retina XDR display.</p>
+      <div class="deal-timer">
+        <div class="timer-unit"><span class="timer-num" id="h">08</span><span class="timer-label">HRS</span></div>
+        <div class="timer-unit"><span class="timer-num" id="m">42</span><span class="timer-label">MIN</span></div>
+        <div class="timer-unit"><span class="timer-num" id="s">17</span><span class="timer-label">SEC</span></div>
+      </div>
+      <div class="deal-price-block">
+        <div class="deal-price">₹1,49,990</div>
+        <div class="deal-save">SAVE ₹30,000 · 17% OFF</div>
+      </div>
+      <a href="#" class="btn-deal">GRAB DEAL →</a>
+      <div class="deal-emoji">💻</div>
+    </div>
+    <div class="deal-card deal-sm tilt-card">
+      <div class="card-shine"></div>
+      <div class="deal-tag">🔥 TRENDING</div>
+      <h3 class="deal-title">Sony WH-1000XM5</h3>
+      <p class="deal-desc">Industry-leading noise cancellation. 30hr battery.</p>
+      <div class="deal-price-block">
+        <div class="deal-price">₹24,990</div>
+        <div class="deal-save">SAVE ₹5,000</div>
+      </div>
+      <a href="#" class="btn-deal">BUY NOW →</a>
+      <div class="deal-emoji">🎧</div>
+    </div>
+    <div class="deal-card deal-sm tilt-card">
+      <div class="card-shine"></div>
+      <div class="deal-tag">⭐ BESTSELLER</div>
+      <h3 class="deal-title">Nike Air Max 270</h3>
+      <p class="deal-desc">Maximum comfort. Iconic style. Limited stock.</p>
+      <div class="deal-price-block">
+        <div class="deal-price">₹8,995</div>
+        <div class="deal-save">SAVE ₹4,000</div>
+      </div>
+      <a href="#" class="btn-deal">SHOP →</a>
+      <div class="deal-emoji">👟</div>
+    </div>
+  </div>
+</section>
+
+<!-- ALL PRODUCTS -->
+<section class="all-products" id="all-products">
+  <div class="section-header reveal">
+    <span class="section-tag">// EXPLORE</span>
+    <h2 class="section-title">ALL PRODUCTS</h2>
+  </div>
+  <div class="filter-bar reveal" id="filter-bar"></div>
+  <div class="grid-5" id="all-grid"></div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-header reveal">
+    <span class="section-tag">// COMMUNITY</span>
+    <h2 class="section-title">WHAT THEY SAY</h2>
+  </div>
+  <div class="testi-grid reveal">
+    <div class="testi-card">
+      <p class="testi-text">This platform totally changed how I shop. The 3D product views are incredible and finding deals from multiple platforms in one place saves so much time!</p>
+      <div class="testi-author"><div class="testi-avatar">🙋</div><div><div class="testi-name">Priya Sharma</div><div class="testi-role">VERIFIED BUYER · MUMBAI</div></div></div>
+    </div>
+    <div class="testi-card">
+      <p class="testi-text">Got my Samsung Galaxy at the best price here. The comparison feature showed me options from Flipkart, Amazon and Croma all at once. Brilliant!</p>
+      <div class="testi-author"><div class="testi-avatar">🧔</div><div><div class="testi-name">Rahul Mehta</div><div class="testi-role">TECH ENTHUSIAST · BANGALORE</div></div></div>
+    </div>
+    <div class="testi-card">
+      <p class="testi-text">The UI is absolutely stunning. I spend more time browsing just because the experience is so good. Got amazing deals on beauty products from Nykaa too!</p>
+      <div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Anjali Patel</div><div class="testi-role">BEAUTY INFLUENCER · DELHI</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">XYZ</a>
+      <p class="footer-tagline">Your universe of premium products. Curated from the best platforms across India — Amazon, Flipkart, Myntra, Nykaa, Croma and more.</p>
+    </div>
+    <div>
+      <div class="footer-heading">Shop</div>
+      <ul class="footer-links">
+        <li><a href="#">Electronics</a></li>
+        <li><a href="#">Fashion</a></li>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Beauty</a></li>
+        <li><a href="#">Gaming</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Platforms</div>
+      <ul class="footer-links">
+        <li><a href="#">Amazon India</a></li>
+        <li><a href="#">Flipkart</a></li>
+        <li><a href="#">Myntra</a></li>
+        <li><a href="#">Nykaa</a></li>
+        <li><a href="#">Croma</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Support</div>
+      <ul class="footer-links">
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 XYZ STORE · ALL RIGHTS RESERVED · MADE WITH ⚡</div>
+    <div class="social-links">
+      <a href="#" class="social-link">📘</a>
+      <a href="#" class="social-link">📸</a>
+      <a href="#" class="social-link">🐦</a>
+      <a href="#" class="social-link">▶️</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const featuredProducts = [
+  { emoji:'📱', brand:'Apple', name:'iPhone 15 Pro Max 256GB Natural Titanium', price:'₹1,34,900', original:'₹1,59,900', discount:'-16%', rating:4.8, reviews:'12,483', badge:'badge-new', badgeText:'NEW', specs:['256GB','5G','ProMotion'], source:'Amazon India' },
+  { emoji:'🎧', brand:'Sony', name:'WH-1000XM5 Wireless Noise Cancelling Headphones', price:'₹24,990', original:'₹29,990', discount:'-17%', rating:4.7, reviews:'8,291', badge:'badge-top', badgeText:'#1 PICK', specs:['30hr','ANC','Hi-Res'], source:'Flipkart' },
+  { emoji:'⌚', brand:'Samsung', name:'Galaxy Watch 6 Classic 47mm Black BT', price:'₹34,999', original:'₹44,999', discount:'-22%', rating:4.6, reviews:'3,847', badge:'badge-hot', badgeText:'HOT', specs:['AMOLED','GPS','BPM'], source:'Croma' },
+  { emoji:'💻', brand:'Dell', name:'XPS 15 OLED Core i7 13th Gen Gaming Laptop', price:'₹1,24,990', original:'₹1,49,990', discount:'-17%', rating:4.9, reviews:'2,193', badge:'badge-sale', badgeText:'SALE', specs:['OLED','RTX 4060','32GB'], source:'Amazon India' },
+  { emoji:'🎮', brand:'Sony', name:'PlayStation 5 Slim Disc Edition Console', price:'₹44,990', original:'₹54,990', discount:'-18%', rating:4.9, reviews:'19,284', badge:'badge-hot', badgeText:'HOT', specs:['4K','120fps','SSD'], source:'Flipkart' },
+  { emoji:'📷', brand:'Canon', name:'EOS R50 Mirrorless Camera 18-45mm Kit', price:'₹69,995', original:'₹84,995', discount:'-18%', rating:4.7, reviews:'1,047', badge:'badge-new', badgeText:'NEW', specs:['24.2MP','4K','CMOS'], source:'Amazon India' },
+];
+
+const allProducts = [
+  { emoji:'👟', name:'Nike Air Force 1', price:'₹7,495', source:'Myntra', cat:'Fashion' },
+  { emoji:'🎒', name:'Wildcraft 45L Backpack', price:'₹1,899', source:'Amazon', cat:'Fashion' },
+  { emoji:'📺', name:'Samsung 55" QLED 4K TV', price:'₹69,990', source:'Flipkart', cat:'Electronics' },
+  { emoji:'🔊', name:'JBL Flip 6 Speaker', price:'₹9,999', source:'Amazon', cat:'Electronics' },
+  { emoji:'💆', name:'Philips Air Fryer XXL', price:'₹7,995', source:'Amazon', cat:'Home' },
+  { emoji:'💄', name:'Lakme CC Cream SPF30', price:'₹249', source:'Nykaa', cat:'Beauty' },
+  { emoji:'📖', name:'Atomic Habits — Clear', price:'₹349', source:'Amazon', cat:'Books' },
+  { emoji:'⌨️', name:'Keychron K2 Mechanical', price:'₹6,999', source:'Amazon', cat:'Computers' },
+  { emoji:'🏃', name:'Puma RS-Fast Runner', price:'₹3,299', source:'Myntra', cat:'Sports' },
+  { emoji:'🎙️', name:'Blue Yeti USB Mic', price:'₹11,990', source:'Amazon', cat:'Electronics' },
+  { emoji:'🧴', name:'The Ordinary Niacinamide', price:'₹699', source:'Nykaa', cat:'Beauty' },
+  { emoji:'🖱️', name:'Logitech MX Master 3S', price:'₹8,995', source:'Amazon', cat:'Computers' },
+  { emoji:'🏋️', name:'PowerBlock Adjustable Dumbbell', price:'₹15,999', source:'Flipkart', cat:'Sports' },
+  { emoji:'🎯', name:'Razer DeathAdder V3', price:'₹5,999', source:'Amazon', cat:'Gaming' },
+  { emoji:'🕯️', name:'Yankee Candle Large Jar', price:'₹2,499', source:'Amazon', cat:'Home' },
+  { emoji:'📱', name:'OnePlus Nord CE 3 Lite 5G', price:'₹19,999', source:'Flipkart', cat:'Electronics' },
+  { emoji:'🧢', name:'New Era 9FORTY Cap', price:'₹2,199', source:'Myntra', cat:'Fashion' },
+  { emoji:'🖥️', name:'LG 27" UltraGear 165Hz', price:'₹24,990', source:'Croma', cat:'Computers' },
+  { emoji:'🌿', name:'Dyson V15 Detect Vacuum', price:'₹52,900', source:'Amazon', cat:'Home' },
+  { emoji:'🎵', name:'Apple AirPods Pro 2nd Gen', price:'₹24,990', source:'Amazon', cat:'Electronics' },
+];
+
+const categories = ['All', 'Electronics', 'Fashion', 'Home', 'Computers', 'Beauty', 'Books', 'Sports', 'Gaming'];
+
+// ============================================================
+// LOADER
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    initParticles();
+  }, 2800);
+});
+
+// ============================================================
+// CURSOR
+// ============================================================
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 6 + 'px';
+  cursor.style.top = my - 6 + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 20 + 'px';
+  ring.style.top = ry - 20 + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .product-card, .cat-card, .mini-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'scale(2.5)';
+    ring.style.width = '60px'; ring.style.height = '60px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'scale(1)';
+    ring.style.width = '40px'; ring.style.height = '40px';
+  });
+});
+
+// ============================================================
+// PARTICLE CANVAS
+// ============================================================
+function initParticles() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const PARTICLE_COUNT = 120;
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = (Math.random() - 0.5) * 0.4;
+      this.size = Math.random() * 1.5 + 0.3;
+      this.opacity = Math.random() * 0.5 + 0.1;
+      this.color = Math.random() > 0.5 ? '0,245,255' : '255,0,110';
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.color},${this.opacity})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,245,255,${0.06 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawConnections();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+}
+
+// ============================================================
+// HERO FLOATERS
+// ============================================================
+const floaterEmojis = ['📱','💻','🎮','👟','🎧','⌚','📷','🎒','💄','📚','🔊','🏋️'];
+const floaterWrap = document.getElementById('floaters');
+
+function spawnFloater() {
+  const f = document.createElement('div');
+  f.className = 'floater';
+  f.textContent = floaterEmojis[Math.floor(Math.random() * floaterEmojis.length)];
+  f.style.left = Math.random() * 90 + '%';
+  const dur = 8 + Math.random() * 8;
+  f.style.animationDuration = dur + 's';
+  f.style.animationDelay = -Math.random() * dur + 's';
+  floaterWrap.appendChild(f);
+  setTimeout(() => f.remove(), (dur + 5) * 1000);
+}
+
+for (let i = 0; i < 10; i++) spawnFloater();
+setInterval(spawnFloater, 2000);
+
+// ============================================================
+// MARQUEE
+// ============================================================
+const marqueeItems = ['⚡ AMAZON INDIA', '🔥 FLIPKART', '✨ MYNTRA', '💜 NYKAA', '💻 CROMA', '📦 FREE DELIVERY', '🔒 SECURE CHECKOUT', '↩️ 30 DAY RETURNS'];
+const marqueeTrack = document.getElementById('marquee');
+const fullItems = [...marqueeItems, ...marqueeItems]; // duplicate for loop
+fullItems.forEach(item => {
+  const el = document.createElement('div');
+  el.className = 'marquee-item';
+  const parts = item.split(' ');
+  el.innerHTML = parts[0] + ' <span>' + parts.slice(1).join(' ') + '</span>';
+  marqueeTrack.appendChild(el);
+});
+
+// ============================================================
+// FEATURED PRODUCTS
+// ============================================================
+const featuredGrid = document.getElementById('featured-grid');
+featuredProducts.forEach(p => {
+  const card = document.createElement('div');
+  card.className = 'product-card tilt-card reveal';
+  card.innerHTML = `
+    <div class="card-shine"></div>
+    <div class="prod-img-wrap">
+      <span class="prod-emoji">${p.emoji}</span>
+      <span class="prod-badge ${p.badge}">${p.badgeText}</span>
+    </div>
+    <div class="prod-info">
+      <div class="prod-brand">${p.brand}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-specs">${p.specs.map(s => `<span class="spec-tag">${s}</span>`).join('')}</div>
+      <div class="prod-rating">
+        <span class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5 - Math.floor(p.rating))}</span>
+        <span class="rating-count">${p.rating} (${p.reviews})</span>
+      </div>
+      <div class="prod-price-row">
+        <span class="prod-price">${p.price}</span>
+        <span class="prod-original">${p.original}</span>
+        <span class="prod-discount">${p.discount}</span>
+      </div>
+      <div class="prod-source">via ${p.source}</div>
+      <div class="prod-actions">
+        <button class="btn-add">ADD TO CART</button>
+        <button class="btn-wish">♡</button>
+      </div>
+    </div>`;
+  featuredGrid.appendChild(card);
+});
+
+// ============================================================
+// FILTER BAR + ALL PRODUCTS
+// ============================================================
+const filterBar = document.getElementById('filter-bar');
+const allGrid = document.getElementById('all-grid');
+let activeFilter = 'All';
+
+categories.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn' + (cat === 'All' ? ' active' : '');
+  btn.textContent = cat;
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = cat;
+    renderAllProducts();
+  });
+  filterBar.appendChild(btn);
+});
+
+function renderAllProducts() {
+  allGrid.innerHTML = '';
+  const filtered = activeFilter === 'All' ? allProducts : allProducts.filter(p => p.cat === activeFilter);
+  filtered.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'mini-card reveal';
+    card.innerHTML = `
+      <div class="mini-img">${p.emoji}</div>
+      <div class="mini-info">
+        <div class="mini-name">${p.name}</div>
+        <div class="mini-price">${p.price}</div>
+        <div class="mini-src">via ${p.source}</div>
+      </div>`;
+    allGrid.appendChild(card);
+  });
+  observeReveal();
+}
+
+renderAllProducts();
+
+// ============================================================
+// 3D TILT EFFECT
+// ============================================================
+function applyTilt() {
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const cx = rect.width / 2, cy = rect.height / 2;
+      const x = e.clientX - rect.left - cx;
+      const y = e.clientY - rect.top - cy;
+      const rx = (-y / cy) * 8;
+      const ry = (x / cx) * 8;
+      card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-12px)`;
+      const shine = card.querySelector('.card-shine');
+      if (shine) {
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        shine.style.setProperty('--mx', px + '%');
+        shine.style.setProperty('--my', py + '%');
+      }
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
+
+// ============================================================
+// SCROLL REVEAL
+// ============================================================
+function observeReveal() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // Re-apply tilt to newly visible cards
+        applyTilt();
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+observeReveal();
+applyTilt();
+
+// ============================================================
+// COUNTDOWN TIMER
+// ============================================================
+let totalSeconds = 8 * 3600 + 42 * 60 + 17;
+setInterval(() => {
+  totalSeconds--;
+  if (totalSeconds < 0) totalSeconds = 86400;
+  const hh = Math.floor(totalSeconds / 3600);
+  const mm = Math.floor((totalSeconds % 3600) / 60);
+  const ss = totalSeconds % 60;
+  const hEl = document.getElementById('h');
+  const mEl = document.getElementById('m');
+  const sEl = document.getElementById('s');
+  if (hEl) hEl.textContent = String(hh).padStart(2, '0');
+  if (mEl) mEl.textContent = String(mm).padStart(2, '0');
+  if (sEl) sEl.textContent = String(ss).padStart(2, '0');
+}, 1000);
+
+// ============================================================
+// CART
+// ============================================================
+let cartCount = 0;
+const cartBtn = document.querySelector('.cart-btn');
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('btn-add')) {
+    cartCount++;
+    cartBtn.textContent = `🛒 CART (${cartCount})`;
+    e.target.textContent = 'ADDED ✓';
+    e.target.style.background = 'linear-gradient(135deg, #00cc44, #008833)';
+    setTimeout(() => {
+      e.target.textContent = 'ADD TO CART';
+      e.target.style.background = '';
+    }, 1500);
+  }
+});
+
+// ============================================================
+// PARALLAX ON SCROLL
+// ============================================================
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const heroContent = document.querySelector('.hero-content');
+  if (heroContent) {
+    heroContent.style.transform = `translateY(${scrollY * 0.3}px)`;
+    heroContent.style.opacity = 1 - scrollY / 600;
+  }
+});
+</script>
+</body>
+</html>
